@@ -30,10 +30,10 @@ export default function DailyOpening({ intro,onClose }: { intro:DailyIntro;onClo
   },[intro]);
   useEffect(()=>{if(!leaving)return;const timeout=setTimeout(()=>closeRef.current(),450);return()=>clearTimeout(timeout);},[leaving]);
   return <section className={`daily-opening ${leaving?"daily-opening-leaving":""}`} style={{"--chapter-accent":intro.accent} as React.CSSProperties} role="dialog" aria-modal="true" aria-labelledby="daily-opening-title">
-    <div className="daily-opening-stage"><header><span className="wordmark">dear you<span>✧</span></span><button ref={skipRef} onClick={()=>setLeaving(true)}>Пропустити <ArrowRight size={13}/></button></header>
+    <div className="daily-opening-stage"><header><span className="wordmark">dear Diana<span>✧</span></span><button ref={skipRef} onClick={()=>setLeaving(true)}>Пропустити <ArrowRight size={13}/></button></header>
       <div className="chapter-date"><span/>{intro.day} ГРУДНЯ<span/></div>
       <div className="chapter-art" aria-hidden="true"><div className="chapter-orbit"/><canvas ref={canvasRef}/></div>
-      <div className="chapter-copy"><span className="eyebrow">МАЛЕНЬКЕ ПРИВІТАННЯ. ТІЛЬКИ ДЛЯ ТЕБЕ.</span><h1 id="daily-opening-title">{intro.title}</h1><p>{intro.message}</p><span className="chapter-signature">З любов’ю, сьогодні й завжди <Heart size={11}/></span></div>
+      <div className="chapter-copy"><span className="eyebrow">ДІАНО, ЦЕ МАЛЕНЬКЕ ДИВО — ДЛЯ ТЕБЕ.</span><h1 id="daily-opening-title">{intro.title}</h1><p>{intro.message}</p><span className="chapter-signature">З любов’ю, сьогодні й завжди <Heart size={11}/></span></div>
       <div className="chapter-bottom"><button onClick={()=>setLeaving(true)}>До сьогоднішнього дива <ArrowRight size={15}/></button><span className="chapter-page">{String(intro.day-6).padStart(2,"0")} <i/> 18</span></div><div className="chapter-progress"/></div>
   </section>;
 }

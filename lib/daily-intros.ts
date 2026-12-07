@@ -1,7 +1,7 @@
 export type IntroMotif = "silk" | "constellation" | "camellia" | "pearls" | "aurora" | "butterfly" | "golden-rain" | "rose" | "moon" | "infinity" | "snow" | "arch" | "heartbeat" | "comet" | "fan" | "fireflies" | "prism" | "circle";
 export type DailyIntro = { day: number; motif: IntroMotif; title: string; message: string; accent: string };
 const chapters: Omit<DailyIntro, "day">[] = [
-  { motif: "silk", title: "Почнемо з ніжності.", message: "Сьогодні починається маленька історія. І кожна її мить — для тебе.", accent: "#edc3cb" },
+  { motif: "silk", title: "Діано, почнемо з ніжності.", message: "Сьогодні починається маленька історія. І кожна її мить — для тебе.", accent: "#edc3cb" },
   { motif: "constellation", title: "Ти — моє сузір’я.", message: "Серед мільйонів вогників я щоразу знайшов би тебе.", accent: "#e9d8b0" },
   { motif: "camellia", title: "Розквітай, кохана.", message: "Нехай цей день буде таким же прекрасним, як твоя усмішка.", accent: "#e6a8bb" },
   { motif: "pearls", title: "Збирай щасливі миті.", message: "Найцінніше складається з маленьких речей. Наприклад, із наших днів.", accent: "#eee1cd" },

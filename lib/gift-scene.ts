@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import type { GiftType } from "./gifts";
+import type { GiftType, GiftEffect } from "./gifts";
 
 /** All effects live in this 3D group, which is parented to the AR tracker's target pose. */
-export function createGiftMagic(type: GiftType) {
+export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
   const group = new THREE.Group();
   const animated: { mesh: THREE.Object3D; origin: THREE.Vector3; phase: number; kind: "float" | "twinkle" | "rotate" }[] = [];
   const gold = new THREE.MeshStandardMaterial({ color: "#f1d89d", metalness: .6, roughness: .3 });
@@ -30,7 +30,25 @@ export function createGiftMagic(type: GiftType) {
     }
     bloom.add(head);group.add(bloom);animate(head,x*5,"float");
   }
-  if(type==="perfume") {
+  if(effect==="brush-strokes") {
+    group.name="diana-brush-strokes";
+    // Opaque, broad paint sweeps remain readable against real wrapping paper.
+    const colors=["#f0b5c5","#f7d8b7","#e8a9c5"];
+    for(let i=0;i<3;i++){
+      const points=Array.from({length:45},(_,j)=>{const u=j/44,a=(u-.5)*Math.PI*1.35+i*.4;return new THREE.Vector3(Math.sin(a)*(.34-i*.045),Math.cos(a)*(.23+i*.02)-.15+i*.095,.025+i*.035+Math.sin(u*Math.PI)*.07);});
+      const path=new THREE.CatmullRomCurve3(points);
+      const ribbon=new THREE.Mesh(new THREE.TubeGeometry(path,44,.023+i*.004,8,false),new THREE.MeshStandardMaterial({color:colors[i],roughness:.5,metalness:.18,emissive:colors[i],emissiveIntensity:.3}));
+      ribbon.name="powder-stroke";group.add(ribbon);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(.037,12,8),gold);tip.position.copy(points[points.length-1]);group.add(tip);animate(tip,i,"twinkle");
+      for(let j=0;j<20;j++){
+        const u=j/19,point=path.getPoint(u);
+        const fleck=new THREE.Mesh(new THREE.OctahedronGeometry(.008+(j%3)*.002),new THREE.MeshBasicMaterial({color:j%3?colors[i]:"#fff2d6"}));
+        fleck.position.copy(point).add(new THREE.Vector3(Math.sin(j*2.4+i)*.075,Math.cos(j*2.1)*.06,.02+(j%5)*.02));group.add(fleck);animate(fleck,j*.6+i,"float");
+      }
+    }
+    // A footprint on the actual plane makes the attachment point unambiguous.
+    const footprint=new THREE.Mesh(new THREE.RingGeometry(.39,.397,72),new THREE.MeshBasicMaterial({color:"#eed0a4",transparent:true,opacity:.7,side:THREE.DoubleSide}));footprint.position.z=.006;footprint.name="surface-footprint";group.add(footprint);
+  } else if(type==="perfume") {
     flower(-.24,-.06,.27,"#e9b5cb",.065);flower(.21,-.02,.37,"#d6b7ed",.075);
     flower(-.02,.06,.5,"#f6d5dc",.09);flower(-.36,.1,.2,"#d9b8e3",.05);flower(.34,.13,.24,"#f2c8b7",.055);
     for(let i=0;i<9;i++) {

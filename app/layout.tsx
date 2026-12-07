@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Твій грудень · 18 маленьких див",
+  title: "Для Діани · 18 маленьких див",
   description: "Особливий адвент-календар для особливої тебе. Відкривай маленьке диво щодня.",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Твій грудень" },
 };

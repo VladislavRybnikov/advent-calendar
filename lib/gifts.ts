@@ -1,5 +1,7 @@
 export type GiftType = "cosmetics" | "wellness" | "bracelet" | "perfume";
-export type Gift = { day: number; type: GiftType; title: string; message: string; note: string };
+export type GiftEffect = "brush-strokes";
+export const RECIPIENT = { name: "Діана", vocative: "Діано" };
+export type Gift = { effect?: GiftEffect; hint?: { title: string; message: string }; day: number; type: GiftType; title: string; message: string; note: string };
 export const CALENDAR_YEAR = 2026;
 export const START_DAY = 7;
 export const END_DAY = 24;
@@ -20,7 +22,11 @@ export const gifts: Gift[] = Array.from({ length: GIFT_COUNT }, (_, i) => {
     perfume: { title: "Твій незабутній слід", message: "Деякі миті хочеться зберегти назавжди. Нехай цей аромат нагадує тобі про тепло наших обіймів і все прекрасне попереду.", note: "Новий аромат для нових спогадів" },
     bracelet: { title: day === 24 ? "Усі дива — навколо тебе" : "Маленьке нагадування", message: day === 24 ? "Вісімнадцять днів, вісімнадцять маленьких див. Тепер вони зібралися в один браслет. Носи його й пам’ятай: моє найбільше диво — ти." : "Нехай цей браслет буде маленьким обіймом на твоєму зап’ясті. Нагадуванням, що я завжди поруч, навіть коли між нами кілометри.", note: "Дещо особливе, що завжди поруч" },
   }[type];
-  return { day, type, ...content };
+  return { day, type, ...content, ...(day === START_DAY ? {
+    effect: "brush-strokes" as const,
+    title: "Набір пензлів для обличчя",
+    hint: { title: "Діано, малюй свій настрій", message: "Трохи пудрової магії та м’яких дотиків. Що допоможе твоїй красі розквітнути ще ніжніше?" },
+  } : {}) };
 });
 export function availableDay(now = new Date()): number {
   if (now.getFullYear() < CALENDAR_YEAR) return 0;
@@ -42,3 +48,5 @@ export const giftHints: Record<GiftType, { title: string; message: string }> = {
   wellness: { title: "Запали свою іскру", message: "Ця маленька таємниця любить рух, нові вершини й твою усмішку. Що допоможе твоїй енергії засяяти?" },
   bracelet: { title: "Злови цей блиск", message: "Деякі маленькі речі зберігають великі почуття. Як гадаєш, що хоче залишитися зовсім поруч?" },
 };
+
+export function hintForGift(gift: Gift) { return gift.hint ?? giftHints[gift.type]; }

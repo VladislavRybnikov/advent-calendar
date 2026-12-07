@@ -1,6 +1,6 @@
 "use client";
 import { ArrowLeft, Heart, ScanLine, Sparkles } from "lucide-react";
-import { Gift, giftHints, giftTypes } from "@/lib/gifts";
+import { Gift, hintForGift, giftTypes } from "@/lib/gifts";
 
 function Flower({ x, y, scale, color, delay }: { x: number; y: number; scale: number; color: string; delay: number }) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`}><g className="ar-flower" style={{ animationDelay: `${delay}s` }}>
@@ -10,11 +10,14 @@ function Flower({ x, y, scale, color, delay }: { x: number; y: number; scale: nu
     <circle r="8" fill="#e6c477"/><circle r="4" fill="#f7dfa3"/>
   </g></g>;
 }
-function GiftMagic({ type }: { type: Gift["type"] }) {
+function GiftMagic({ type, effect }: { type: Gift["type"]; effect?: Gift["effect"] }) {
   return <svg viewBox="0 0 300 260" className={`ar-magic ar-magic-${type}`} aria-hidden="true">
     <ellipse cx="150" cy="228" rx="100" ry="17" fill="var(--effect-color)" opacity=".15" className="ar-ground"/>
     <ellipse cx="150" cy="227" rx="75" ry="9" fill="none" stroke="var(--effect-color)" strokeWidth="1" opacity=".45"/>
-    {type === "perfume" ? <>
+    {effect === "brush-strokes" ? <>
+      {[0,1,2].map(i=><g key={i} className="ar-brush-sweep" style={{animationDelay:`${i*-.5}s`}}><path d={`M${60+i*20} ${170-i*30} C${40+i*15} ${95-i*10},${220-i*10} ${65+i*20},${220-i*15} ${140+i*18}`} fill="none" stroke={["#edafc4","#f3d4b0","#df9fbd"][i]} strokeWidth="13" strokeLinecap="round"/><circle cx={220-i*15} cy={140+i*18} r="5" fill="#f7e1b5"/></g>)}
+      {Array.from({length:18},(_,i)=><circle key={i} className="ar-spark" cx={60+(i*37)%180} cy={60+(i*29)%140} r={1+i%3} fill={i%2?"#ffd8e4":"#f7dfa7"} style={{animationDelay:`${i*-.2}s`}}/>)}
+    </> : type === "perfume" ? <>
       <Flower x={92} y={128} scale={.9} color="#e9b5cb" delay={0}/><Flower x={190} y={117} scale={1.05} color="#dbc1ef" delay={-.8}/><Flower x={143} y={83} scale={1.35} color="#f7d9df" delay={-.3}/><Flower x={57} y={167} scale={.6} color="#e5c7e9" delay={-1.6}/><Flower x={238} y={170} scale={.65} color="#f1c8b6" delay={-1.1}/>
       {Array.from({length:9},(_,i)=><ellipse key={i} className="ar-petal" cx={50+(i*29)%200} cy={95+(i*17)%90} rx="4" ry="8" fill={i%2 ? "#f7d9df" : "#d8b8ec"} style={{animationDelay:`${i*-.6}s`}}/>)}
     </> : type === "cosmetics" ? <>
@@ -30,12 +33,13 @@ function GiftMagic({ type }: { type: Gift["type"] }) {
     {[0,1,2,3,4,5].map(i=><circle key={i} className="ar-spark" cx={58+(i*43)%200} cy={65+(i*27)%155} r="2" fill="#fff1cf" style={{animationDelay:`${i*-.5}s`}}/>)}
   </svg>;
 }
-export default function GiftReveal({ gift, onClose, onSave, isPreview, camera = false, tracking = false, onRescan }: { gift: Gift; onClose: () => void; onSave: () => void; isPreview: boolean; camera?: boolean; tracking?: boolean; onRescan?: () => void }) {
-  const hint = giftHints[gift.type];
+export default function GiftReveal({ gift, onClose, onSave, isPreview, camera = false, tracking = false, trackingError, onRescan }: { gift: Gift; onClose: () => void; onSave: () => void; isPreview: boolean; camera?: boolean; tracking?: boolean; trackingError?: string; onRescan?: () => void }) {
+  const hint = hintForGift(gift);
   return <section className={`ar-reveal ${camera ? "ar-live" : "ar-preview"}`} style={{ "--effect-color": giftTypes[gift.type].color } as React.CSSProperties} aria-label="Таємнича підказка до подарунка">
     <header className="ar-header"><button className="icon-button" onClick={onClose} aria-label="До календаря"><ArrowLeft size={20}/></button><span className="eyebrow">{gift.day} ГРУДНЯ · МАЛЕНЬКА ТАЄМНИЦЯ</span><Heart size={17} strokeWidth={1}/></header>
     <div className={`ar-tracking-pill ${tracking ? "is-tracking" : ""}`} role="status">{tracking ? <Sparkles size={12}/> : <ScanLine size={12}/>} {tracking ? "Магія на твоєму подарунку" : !camera || isPreview ? "Перегляд без камери" : "Поверни коробочку в кадр"}</div>
-    {!camera && <div className="ar-anchor ar-anchor-visible"><GiftMagic type={gift.type}/></div>}
-    <div className="ar-hint"><span className="eyebrow"><Sparkles size={12}/> ВГАДАЙ, ЩО ВСЕРЕДИНІ</span><h1>{hint.title}</h1><p>{hint.message}</p>{camera && onRescan && <button className="ar-rescan" onClick={onRescan}>Перезакріпити магію</button>}<div className="ar-secret-note">Магія дає підказку. Відповідь — під обгорткою.</div><button className="primary-button" onClick={onSave}>{isPreview ? "Завершити перегляд" : "Я відкрила подарунок"}<Heart size={16}/></button><span className="ar-bottom-note">{isPreview ? "Тестовий режим · прогрес не змінюється" : "Відкрий подарунок сама, а потім збережи цю мить ♡"}</span></div>
+    {camera && trackingError && <p className="ar-render-error" role="alert">{trackingError}</p>}
+    {!camera && <div className="ar-anchor ar-anchor-visible"><GiftMagic type={gift.type} effect={gift.effect}/></div>}
+    <div className="ar-hint"><span className="eyebrow"><Sparkles size={12}/> ДІАНО, ВГАДАЙ, ЩО ВСЕРЕДИНІ</span><h1>{hint.title}</h1><p>{hint.message}</p>{camera && onRescan && <button className="ar-rescan" onClick={onRescan}>Перезакріпити магію</button>}<div className="ar-secret-note">Магія дає підказку. Відповідь — під обгорткою.</div><button className="primary-button" onClick={onSave}>{isPreview ? "Завершити перегляд" : "Я відкрила подарунок"}<Heart size={16}/></button><span className="ar-bottom-note">{isPreview ? "Тестовий режим · прогрес не змінюється" : "Відкрий подарунок сама, а потім збережи цю мить ♡"}</span></div>
   </section>;
 }
