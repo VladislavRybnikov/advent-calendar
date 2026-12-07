@@ -17,6 +17,21 @@ function GiftMagic({ type, effect }: { type: Gift["type"]; effect?: Gift["effect
     {effect === "brush-strokes" ? <>
       {[0,1,2].map(i=><g key={i} className="ar-brush-sweep" style={{animationDelay:`${i*-.5}s`}}><path d={`M${60+i*20} ${170-i*30} C${40+i*15} ${95-i*10},${220-i*10} ${65+i*20},${220-i*15} ${140+i*18}`} fill="none" stroke={["#edafc4","#f3d4b0","#df9fbd"][i]} strokeWidth="13" strokeLinecap="round"/><circle cx={220-i*15} cy={140+i*18} r="5" fill="#f7e1b5"/></g>)}
       {Array.from({length:18},(_,i)=><circle key={i} className="ar-spark" cx={60+(i*37)%180} cy={60+(i*29)%140} r={1+i%3} fill={i%2?"#ffd8e4":"#f7dfa7"} style={{animationDelay:`${i*-.2}s`}}/>)}
+    </> : effect === "travel-beauty" ? <>
+      <ellipse cx="150" cy="145" rx="108" ry="73" fill="none" stroke="#ffe3a5" strokeWidth="3"/>
+      <g className="ar-travel-mirror"><circle cx="150" cy="132" r="29" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="5"/><path d="M150 166 V195" stroke="#ffe3a5" strokeWidth="10" strokeLinecap="round"/><path d="M145 116 L158 139 M138 126 L146 141" stroke="#e9a1bd" strokeWidth="3" strokeLinecap="round"/></g>
+      <g transform="translate(150 145) scale(1 .676)"><g className="ar-travel-orbit"><g transform="translate(108 0) scale(1 1.48)"><path d="M0-22 L4-6 L22 5 V10 L4 4 L3 15 L10 20 V24 L0 20 L-10 24 V20 L-3 15 L-4 4 L-22 10 V5 L-4-6z" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="1.5"/></g></g></g>
+      {Array.from({length:12},(_,i)=><path key={i} className="ar-star" d="M0-5 L1.5-1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5-1.5z" fill={i%2?"#ffd2e2":"#ffe3a5"} transform={`translate(${48+(i*43)%210} ${62+(i*37)%140})`} style={{animationDelay:`${i*-.35}s`}}/>)}
+    </> : effect === "rolling-cylinder" ? <>
+      <path d="M61 91 V209 M239 91 V209" stroke="#ffe0a3" strokeWidth="2" opacity=".65" strokeLinecap="round"/>
+      <g className="ar-rolling-cylinder">
+        <ellipse cx="150" cy="182" rx="88" ry="13" fill="#32121e" opacity=".45"/>
+        <rect x="80" y="110" width="140" height="64" fill="#eeb4c3"/>
+        <svg x="80" y="110" width="140" height="64" overflow="hidden"><g className="ar-roller-stripes">{[-32,-16,0,16,32,48,64,80,96].map(y=><path key={y} d={`M0 ${y} H140`} stroke="#ffe0a3" strokeWidth="4"/>)}</g></svg>
+        <ellipse cx="80" cy="142" rx="15" ry="32" fill="#d890a8" stroke="#ffe0a3" strokeWidth="3"/>
+        <ellipse cx="220" cy="142" rx="15" ry="32" fill="#fff0d9" stroke="#ffe0a3" strokeWidth="3"/>
+        <g transform="translate(220 142) scale(.46 1)"><g className="ar-roller-end"><circle r="10" fill="#6f2a43"/><path d="M0-12 V-27" stroke="#d7a271" strokeWidth="5" strokeLinecap="round"/></g></g>
+      </g>
     </> : type === "perfume" ? <>
       <Flower x={92} y={128} scale={.9} color="#e9b5cb" delay={0}/><Flower x={190} y={117} scale={1.05} color="#dbc1ef" delay={-.8}/><Flower x={143} y={83} scale={1.35} color="#f7d9df" delay={-.3}/><Flower x={57} y={167} scale={.6} color="#e5c7e9" delay={-1.6}/><Flower x={238} y={170} scale={.65} color="#f1c8b6" delay={-1.1}/>
       {Array.from({length:9},(_,i)=><ellipse key={i} className="ar-petal" cx={50+(i*29)%200} cy={95+(i*17)%90} rx="4" ry="8" fill={i%2 ? "#f7d9df" : "#d8b8ec"} style={{animationDelay:`${i*-.6}s`}}/>)}

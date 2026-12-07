@@ -1,5 +1,5 @@
 export type GiftType = "cosmetics" | "wellness" | "bracelet" | "perfume";
-export type GiftEffect = "brush-strokes";
+export type GiftEffect = "brush-strokes" | "travel-beauty" | "rolling-cylinder";
 export const RECIPIENT = { name: "Діана", vocative: "Діано" };
 export type Gift = { effect?: GiftEffect; hint?: { title: string; message: string }; day: number; type: GiftType; title: string; message: string; note: string };
 export const CALENDAR_YEAR = 2026;
@@ -15,7 +15,7 @@ export const giftTypes: Record<GiftType, { label: string; color: string; symbol:
 // Replace these sample entries with the real gifts. Days 12 and 24 are bracelets.
 export const gifts: Gift[] = Array.from({ length: GIFT_COUNT }, (_, i) => {
   const day = START_DAY + i;
-  const type: GiftType = day === 12 || day === 24 ? "bracelet" : (["cosmetics", "wellness", "perfume"] as const)[i % 3];
+  const type: GiftType = day === START_DAY || day === START_DAY + 1 ? "cosmetics" : day === START_DAY + 2 ? "wellness" : day === 12 || day === 24 ? "bracelet" : (["cosmetics", "wellness", "perfume"] as const)[i % 3];
   const content = {
     cosmetics: { title: "Мить для себе", message: "Ти даруєш стільки тепла цьому світу. Сьогодні — маленька нагода подарувати трохи ніжності собі.", note: "Для твоїх маленьких ритуалів краси" },
     wellness: { title: "Сяй у своєму ритмі", message: "Обожнюю твою енергію. Нехай цей подарунок додасть сил для всього, що ти любиш. І пам’ятай: відпочинок — теж частина шляху.", note: "З турботою про твоє самопочуття" },
@@ -26,6 +26,16 @@ export const gifts: Gift[] = Array.from({ length: GIFT_COUNT }, (_, i) => {
     effect: "brush-strokes" as const,
     title: "Набір пензлів для обличчя",
     hint: { title: "Діано, малюй свій настрій", message: "Трохи пудрової магії та м’яких дотиків. Що допоможе твоїй красі розквітнути ще ніжніше?" },
+  } : {}), ...(day === START_DAY + 1 ? {
+    effect: "travel-beauty" as const,
+    title: "Маленька чорна дорожня косметичка",
+    note: "Для улюблених дрібничок у кожній подорожі",
+    hint: { title: "Діано, краса летить із тобою", message: "Куди б ти не вирушила, твої улюблені ритуали теж готові до пригод. Що допоможе кожній маленькій дрібничці знайти своє місце в подорожі?" },
+  } : {}), ...(day === START_DAY + 2 ? {
+    effect: "rolling-cylinder" as const,
+    title: "Великий масажний ролер для тренувань",
+    note: "Для відновлення м’язів і приємної легкості після залу",
+    hint: { title: "Діано, час видихнути", message: "Після руху так приємно відпустити напругу. Нехай хвиля легкості пройде всім тілом. Як гадаєш, що допоможе тобі відновитися?" },
   } : {}) };
 });
 export function availableDay(now = new Date()): number {

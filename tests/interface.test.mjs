@@ -57,3 +57,13 @@ for(const type of ['cosmetics','wellness','perfume','bracelet'])test(`${type} cr
   assert.ok(Math.abs(after.x-before.x-2)<1e-10);
   magic.update(1);magic.dispose();
 });
+test('day 2 preview shows the same travel and beauty clue without naming the bag',()=>{
+  const html=renderToStaticMarkup(React.createElement(Hint,{gift:giftConfig.giftForDay(8),onClose:()=>{},onSave:()=>{},isPreview:true}));
+  assert.ok(html.includes('ar-travel-orbit'));assert.ok(html.includes('ar-travel-mirror'));
+  assert.ok(!html.includes('Маленька чорна дорожня косметичка'));
+});
+test('day 3 camera-free preview shows a rolling cylinder',()=>{
+  const html=renderToStaticMarkup(React.createElement(Hint,{gift:giftConfig.giftForDay(9),onClose:()=>{},onSave:()=>{},isPreview:true}));
+  assert.ok(html.includes('ar-rolling-cylinder'));assert.ok(html.includes('ar-roller-stripes'));assert.ok(html.includes('ar-roller-end'));
+  assert.ok(!html.includes('Великий масажний ролер для тренувань'));
+});

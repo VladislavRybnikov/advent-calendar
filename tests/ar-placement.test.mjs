@@ -45,3 +45,29 @@ test('Diana first-day brushes have bold paint trails on the surface, without rev
   const stroke=magic.group.getObjectByName('powder-stroke');assert.equal(stroke.material.opacity,1);
   const bounds=new THREE.Box3().setFromObject(magic.group);assert.ok(bounds.max.z>.1);assert.ok(bounds.min.z>=-.02);magic.dispose();
 });
+test('day 2 travel cosmetics bag has a bright plane and mirror that move with its AR anchor',()=>{
+  const gift=giftForDay(8);assert.equal(gift.type,'cosmetics');assert.equal(gift.effect,'travel-beauty');
+  const hint=hintForGift(gift);assert.match(hint.title,/Діано/);assert.doesNotMatch(hint.title+hint.message,/косметичк|сумк|bag/i);
+  const magic=createGiftMagic(gift.type,gift.effect),anchor=new THREE.Group();anchor.add(magic.group);
+  const plane=magic.group.getObjectByName('travel-plane');assert.ok(plane);assert.ok(magic.group.getObjectByName('beauty-mirror'));
+  const route=magic.group.getObjectByName('flight-route');assert.ok(route.material.isMeshBasicMaterial);assert.equal(route.material.opacity,1);
+  const before=plane.position.clone();magic.update(2.25);assert.ok(plane.position.distanceTo(before)>.2,'airplane should fly along the route');
+  assert.ok(plane.position.toArray().every(Number.isFinite));
+  anchor.updateMatrixWorld(true);const position=plane.getWorldPosition(new THREE.Vector3());anchor.position.x=2;anchor.updateMatrixWorld(true);
+  assert.ok(Math.abs(plane.getWorldPosition(new THREE.Vector3()).x-position.x-2)<1e-8,'airplane stays attached to the physical target');
+  magic.dispose();
+});
+test('day 3 cylinder rolls back and forth without sliding or passing through the gift surface',()=>{
+  const gift=giftForDay(9);assert.equal(gift.effect,'rolling-cylinder');
+  const magic=createGiftMagic(gift.type,gift.effect),body=magic.group.getObjectByName('rolling-cylinder'),shadow=magic.group.getObjectByName('roller-contact-shadow');
+  assert.ok(body);assert.ok(shadow);
+  for(const time of [0,.5,1.4,2.8,4.2,5.7]){
+    magic.update(time);
+    assert.ok(Math.abs(body.rotation.x+body.position.y/.12)<1e-10,'rotation must match rolling distance');
+    assert.equal(body.position.y,shadow.position.y);
+    assert.ok(new THREE.Box3().setFromObject(body,true).min.z>=0,'cylinder stays on top of the surface');
+  }
+  magic.update(Math.PI/2/1.1);assert.ok(body.position.y>.17);
+  magic.update(Math.PI*1.5/1.1);assert.ok(body.position.y<-.17);
+  magic.dispose();
+});

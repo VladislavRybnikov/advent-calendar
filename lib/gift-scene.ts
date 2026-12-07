@@ -4,6 +4,8 @@ import type { GiftType, GiftEffect } from "./gifts";
 /** All effects live in this 3D group, which is parented to the AR tracker's target pose. */
 export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
   const group = new THREE.Group();
+  let rollingCylinder: { body: THREE.Group; shadow: THREE.Mesh; radius: number } | undefined;
+  let travelFlight: { plane: THREE.Group; route: THREE.CatmullRomCurve3 } | undefined;
   const animated: { mesh: THREE.Object3D; origin: THREE.Vector3; phase: number; kind: "float" | "twinkle" | "rotate" }[] = [];
   const gold = new THREE.MeshStandardMaterial({ color: "#f1d89d", metalness: .6, roughness: .3 });
   const leaf = new THREE.MeshStandardMaterial({ color: "#96ab78", side: THREE.DoubleSide, roughness: .8 });
@@ -48,6 +50,58 @@ export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
     }
     // A footprint on the actual plane makes the attachment point unambiguous.
     const footprint=new THREE.Mesh(new THREE.RingGeometry(.39,.397,72),new THREE.MeshBasicMaterial({color:"#eed0a4",transparent:true,opacity:.7,side:THREE.DoubleSide}));footprint.position.z=.006;footprint.name="surface-footprint";group.add(footprint);
+  } else if(effect==="travel-beauty") {
+    group.name="diana-travel-beauty";
+    // Unlit, opaque ivory/champagne stays bright on the real black bag.
+    const champagne=new THREE.MeshBasicMaterial({color:"#ffe3a5"});
+    const ivory=new THREE.MeshBasicMaterial({color:"#fff4e5",side:THREE.DoubleSide});
+    const blush=new THREE.MeshBasicMaterial({color:"#f4afc7"});
+    const route=new THREE.CatmullRomCurve3(Array.from({length:48},(_,i)=>{const a=i*Math.PI*2/48;return new THREE.Vector3(Math.cos(a)*.37,Math.sin(a)*.25,.12+Math.sin(a)*.035);}),true,"centripetal");
+    const trail=new THREE.Mesh(new THREE.TubeGeometry(route,80,.008,6,true),champagne);
+    trail.name="flight-route";group.add(trail);
+    const mirror=new THREE.Group();mirror.name="beauty-mirror";mirror.position.set(0,.045,.075);
+    const face=new THREE.Mesh(new THREE.CircleGeometry(.105,40),ivory);mirror.add(face);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.11,.012,8,48),champagne);rim.position.z=.006;mirror.add(rim);
+    const handle=new THREE.Mesh(new THREE.CylinderGeometry(.015,.021,.13,10),champagne);handle.position.set(0,-.17,0);mirror.add(handle);
+    const shine=new THREE.Mesh(new THREE.BoxGeometry(.012,.115,.003),blush);shine.rotation.z=-.55;shine.position.set(.015,.005,.009);mirror.add(shine);
+    const shineSmall=new THREE.Mesh(new THREE.BoxGeometry(.008,.065,.003),blush);shineSmall.rotation.z=-.55;shineSmall.position.set(-.032,-.005,.009);mirror.add(shineSmall);group.add(mirror);
+    const silhouette=new THREE.Shape();
+    silhouette.moveTo(0,.12);silhouette.lineTo(.018,.035);silhouette.lineTo(.105,-.025);silhouette.lineTo(.105,-.046);silhouette.lineTo(.018,-.015);silhouette.lineTo(.014,-.071);silhouette.lineTo(.045,-.092);silhouette.lineTo(.045,-.108);silhouette.lineTo(0,-.092);silhouette.lineTo(-.045,-.108);silhouette.lineTo(-.045,-.092);silhouette.lineTo(-.014,-.071);silhouette.lineTo(-.018,-.015);silhouette.lineTo(-.105,-.046);silhouette.lineTo(-.105,-.025);silhouette.lineTo(-.018,.035);silhouette.closePath();
+    const plane=new THREE.Group();plane.name="travel-plane";
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(silhouette,{depth:.012,bevelEnabled:false}),ivory);plane.add(body);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),blush);nose.position.set(0,.06,.016);plane.add(nose);
+    travelFlight={plane,route};plane.position.copy(route.getPointAt(0));group.add(plane);
+    for(let i=0;i<18;i++){
+      const a=i*Math.PI*2/18;
+      const sparkle=new THREE.Mesh(new THREE.OctahedronGeometry(.009+(i%3)*.003),i%2?champagne:blush);
+      sparkle.position.set(Math.cos(a)*(.27+(i%2)*.16),Math.sin(a)*(.18+(i%2)*.12),.04+(i%4)*.045);group.add(sparkle);animate(sparkle,i,"twinkle");
+    }
+  } else if(effect==="rolling-cylinder") {
+    group.name="diana-rolling-cylinder";
+    const radius=.12,length=.52;
+    const body=new THREE.Group();body.name="rolling-cylinder";body.position.z=radius+.012;
+    const foam=new THREE.MeshStandardMaterial({color:"#eeb4c3",roughness:.7,emissive:"#b96b86",emissiveIntensity:.2});
+    const trim=new THREE.MeshBasicMaterial({color:"#ffe0a3"});
+    const capMaterial=new THREE.MeshBasicMaterial({color:"#fff0d9",side:THREE.DoubleSide});
+    const cylinder=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,40),foam);cylinder.rotation.z=Math.PI/2;body.add(cylinder);
+    // Long ridges and contrasting end caps make rotation readable at phone size.
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI*2/10;
+      const ridge=new THREE.Mesh(new THREE.BoxGeometry(length-.035,.013,.009),i%2?trim:capMaterial);
+      ridge.position.set(0,Math.sin(a)*(radius+.001),Math.cos(a)*(radius+.001));ridge.rotation.x=-a;body.add(ridge);
+    }
+    for(const side of [-1,1]){
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.008,8,40),trim);rim.rotation.y=Math.PI/2;rim.position.x=side*length/2;body.add(rim);
+      const cap=new THREE.Mesh(new THREE.RingGeometry(.035,radius-.008,32),capMaterial);cap.rotation.y=Math.PI/2;cap.position.x=side*(length/2+.002);body.add(cap);
+      const centre=new THREE.Mesh(new THREE.CircleGeometry(.032,24),new THREE.MeshBasicMaterial({color:"#6f2a43",side:THREE.DoubleSide}));centre.rotation.y=Math.PI/2;centre.position.x=side*(length/2+.003);body.add(centre);
+      const spoke=new THREE.Mesh(new THREE.BoxGeometry(.006,.014,.078),trim);spoke.position.set(side*(length/2+.004),0,.05);body.add(spoke);
+    }
+    group.add(body);
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,32),new THREE.MeshBasicMaterial({color:"#371421",transparent:true,opacity:.3,depthWrite:false}));shadow.scale.set(1.4,.48,1);shadow.position.z=.002;shadow.name="roller-contact-shadow";group.add(shadow);
+    for(const side of [-1,1]){
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(.006,.66,.003),trim);rail.position.set(side*.31,0,.003);group.add(rail);
+    }
+    rollingCylinder={body,shadow,radius};
   } else if(type==="perfume") {
     flower(-.24,-.06,.27,"#e9b5cb",.065);flower(.21,-.02,.37,"#d6b7ed",.075);
     flower(-.02,.06,.5,"#f6d5dc",.09);flower(-.36,.1,.2,"#d9b8e3",.05);flower(.34,.13,.24,"#f2c8b7",.055);
@@ -80,6 +134,20 @@ export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
   }
   function update(seconds:number) {
     if(reduced)return;
+    if(rollingCylinder){
+      const distance=.18*Math.sin(seconds*1.1);
+      rollingCylinder.body.position.y=distance;
+      // Arc length = radius × angle: the cylinder rolls, rather than sliding.
+      rollingCylinder.body.rotation.x=-distance/rollingCylinder.radius;
+      rollingCylinder.shadow.position.y=distance;
+    }
+    if(travelFlight){
+      const phase=((seconds/9)%1+1)%1;
+      travelFlight.plane.position.copy(travelFlight.route.getPointAt(phase));
+      const tangent=travelFlight.route.getTangentAt(phase);
+      travelFlight.plane.rotation.z=Math.atan2(tangent.y,tangent.x)-Math.PI/2;
+      travelFlight.plane.rotation.x=Math.sin(seconds*.7)*.09;
+    }
     for(const {mesh,origin,phase,kind} of animated) {
       if(kind==="float") {mesh.position.z=origin.z+Math.sin(seconds*1.4+phase)*.025;mesh.rotation.z=Math.sin(seconds*.6+phase)*.12;}
       if(kind==="twinkle") {mesh.scale.setScalar(.7+Math.sin(seconds*2+phase)*.3);mesh.rotation.z=seconds*.2+phase;}

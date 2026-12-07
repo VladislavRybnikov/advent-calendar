@@ -39,6 +39,10 @@ The app reuses one camera stream, preloads the renderer while scanning, caps pro
 
 The SDK is pinned to 0.2.1 because its API is still early. See `public/ar/README.md` for source attribution and the documented camera-stream adaptation. The previous MindAR/OCR/D flow has been removed.
 
+## Gift planning
+
+See [GIFT_LIST.md](GIFT_LIST.md) for confirmed gifts and the dates still to fill. Update `lib/gifts.ts` when confirming each gift; the Markdown checklist is for planning and is not shown in the app.
+
 ## Personalize / deploy
 
 Edit `lib/gifts.ts`: schedule constants, gift types and `giftHints`. Keep visible hints free of exact product names. Static JavaScript data is inspectable; the date gate is a romantic reveal mechanism, not a security boundary. Progress is stored locally with no cross-device synchronization.
