@@ -1,3 +1,4 @@
-import { Compiler, Controller } from './mindar-image.prod.js';
-window.DearYouMindAR = { Compiler, Controller };
+import { Tracear } from './tracear/index.js';
+import { compileImage } from './tracear/compiler.js';
+window.DearYouAR = { Tracear, compileImage };
 window.dispatchEvent(new Event('dear-you:ar-ready'));

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { GiftType } from "./gifts";
 
-/** All effects live in this 3D group, which is parented to MindAR's target pose. */
+/** All effects live in this 3D group, which is parented to the AR tracker's target pose. */
 export function createGiftMagic(type: GiftType) {
   const group = new THREE.Group();
   const animated: { mesh: THREE.Object3D; origin: THREE.Vector3; phase: number; kind: "float" | "twinkle" | "rotate" }[] = [];

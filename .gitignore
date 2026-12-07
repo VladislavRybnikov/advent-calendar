@@ -8,3 +8,5 @@ out
 
 # Generated from npm dependencies before dev/build
 public/ocr/
+
+public/ar/tracear/

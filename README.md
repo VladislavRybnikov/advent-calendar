@@ -1,59 +1,52 @@
 # Dear you · Твій грудень
 
-A mobile Ukrainian advent calendar in deep bordo, ivory and gold. Built with Next.js, TypeScript, React, MindAR image tracking and Three.js. Static export for Vercel; no backend, accounts, API keys or uploaded camera images.
+Mobile Ukrainian advent calendar in bordo, ivory and gold. Next.js static export, React, Three.js and the MIT-licensed [TraceAR engine](https://github.com/CagKebabi/TraceAR). No backend, account, API key or uploaded camera frames.
 
-## Run and test
+## Run
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The calendar runs from **Monday 7 December through 24 December 2026: 18 gifts**. Tap “Спробувати магію · тестовий режим” to test any day. The scanner includes a clearly labeled camera-free preview. Preview never changes real progress.
+Open http://localhost:3000. Use HTTPS (for example a Vercel preview) for camera testing on a phone. Desktop localhost also works. The calendar has 18 gifts, **7–24 December 2026**.
 
-For camera testing on a phone, use an HTTPS deployment (such as a Vercel preview). A phone accessing a computer's plain HTTP LAN address cannot normally use its camera. Desktop localhost works.
+## Daily opening animations
 
-## The experience
+Each date has its own cinematic canvas composition and Ukrainian message: silk, a heart constellation, camellia, pearls, aurora, butterfly, golden rain, rose, moon, infinity, snow, an arch, heartbeat, comet, fan, fireflies, prism and a final circle of light.
 
-1. Select an unlocked day and show the camera the handwritten Latin D on the gift.
-2. The scanner accepts imperfect, small or off-centre letters. It examines the guide and the wider visible camera image. If necessary, “Бачу D — закріпити магію тут” manually captures the surface in the guide.
-3. The app captures a patch of the actual wrapping around D, compiles it into an image target **on-device**, and uses MindAR to estimate its position and orientation in the camera.
-4. Three.js renders objects in that tracked target's coordinate system: a flower bouquet for perfume, bubbles for cosmetics, energy rings for wellness and gold sparkles for bracelets. Effects move and change perspective with the box; they disappear when MindAR loses the target. “Перезакріпити магію” captures a new target.
-5. Ukrainian hints invite her to guess. **The camera experience and memories never show gift names, product illustrations or the correct answer.** She opens the physical gift herself, then taps “Я відкрила подарунок”. Only that confirmation saves the day and changes its diamond from grey to white.
+The animation appears on the first foreground calendar visit on that local date, including returning to the app after midnight. A separate localStorage key records each day's greeting; this does not open a gift. Skipping and the continue button are always available. Reduced-motion mode shows a still composition. When persistent storage is blocked, the welcome is once per tab session.
 
-A camera-free preview illustrates the effects without claiming to track a physical object.
+To test every animation, enable “Спробувати магію · тестовий режим”, choose a date, and tap “Переглянути привітання”. Replays do not change the automatic once-per-day record or gift progress. Text and motifs live in `lib/daily-intros.ts`; the 18 compositions live in `lib/intro-art.ts`.
 
-## Tracking notes
+## Box AR — no D or printed marker required
 
-MindAR uses natural features on a **flat surface**; it is not markerless room-scale WebXR or full 3D box reconstruction. Capture the face/top of the box and keep that same face visible. The handwritten D is the initial trigger, while the captured wrapping surface is the real AR target. Some patterned wrapping, ribbon, label details or a few pen dots around D help tracking; an isolated D on completely blank paper can have too few features. The app reports that case and allows a recapture. A distant or blurry D can be accepted by the permissive trigger but still yield insufficient detail for spatial tracking.
+1. Select an unlocked day and point the camera at the box.
+2. A lightweight edge/quad detector proposes a box face after a few stable frames. This is a geometric surface detector, not a semantic AI box classifier; other rectangular surfaces can match. **Tap the box in the camera** or use the capture button if automatic detection misses it.
+3. TraceAR compiles the captured surface in its small Rust/WASM engine. There is no TensorFlow/shader compilation stage. Compiled targets are cached by day in IndexedDB (with an in-memory fallback), so later scans reuse the target. “Обрати коробочку ще раз” clears that day's cache and captures a different surface.
+4. A worker tracks the image's 6DoF pose at a 640-pixel processing cap. TraceAR's official Three.js adapter predicts the pose at render time. A bouquet for perfume, bubbles, energy rings or gold sparkles are children of that anchor, so they follow the box's perspective and disappear on tracking loss.
+5. Ukrainian hints invite her to guess. Gift names, product illustrations and exact answers are not shown. After she opens the physical gift, “Я відкрила подарунок” saves the day and changes its diamond from grey to white.
 
-Initial target compilation can take several seconds, with visible progress. Targets and frames stay in memory and are discarded on exit. Real-phone testing is necessary for your particular handwriting, wrapping, lighting, Safari/Chrome and camera. Automated fixtures validate several drawn D variants, including a small D, slanted stems and small gaps; they cannot establish real-camera tracking quality.
+The camera-free preview illustrates effects without claiming to track a physical object. Preview does not save gift progress.
 
-The supplemental printed-letter OCR worker, WASM and English data are copied from npm dependencies to `public/ocr` before `dev` and `build`. Handwriting shape detection works independently of OCR loading. The MindAR 1.2.5 browser distribution is vendored in `public/ar`, including its MIT license; this avoids the npm package's unused native Node dependencies. AR and OCR have no runtime CDN dependency.
+### Performance and tracking limits
 
-## Personalize
+The actual WASM compile/detect pipeline is exercised in tests on a textured package fixture, with compilation timing printed by `npm test`. This measures local engine work, not phone camera startup, browser rendering or end-to-end mobile latency. Real-device tests remain necessary.
 
-Edit `lib/gifts.ts`:
+Track a detailed flat face of the box: wrapping texture, a ribbon or a label helps. Completely plain surfaces, blur, reflections and showing another face can lose tracking. This is image-target AR, not room-scale WebXR or full 3D box reconstruction. TraceAR requires WebAssembly SIMD and a current browser; the upstream project targets Safari 16.4+ and Android Chrome.
 
-- `CALENDAR_YEAR`, `START_DAY`, `END_DAY` set the schedule; the ring and day navigation use its actual gift count.
-- `gifts` maps dates to gift types. Samples include bracelets on 12 and 24 December; the 24th is the final bracelet.
-- `giftHints` contains the mystery text actually shown. Keep these hints free of exact product names.
-- Gift titles/messages can hold private planning copy, but are never rendered by the hint UI. All static app data is still inspectable in its JavaScript; this is a romantic reveal mechanism, not a security boundary.
+The app reuses one camera stream, preloads the renderer while scanning, caps processing resolution, caches target data, and reports initialization/acquisition failures with a retry instead of an indefinite spinner. SDK, WASM and worker assets are served locally. Camera frames remain on-device; compiled image features stay in browser storage until recaptured or site data is cleared.
 
-Dates use the phone's local calendar date. Confirmed gifts persist in this browser's localStorage, with no cross-device synchronization. Before 7 December the calendar is locked; after the scheduled year all days stay available.
+The SDK is pinned to 0.2.1 because its API is still early. See `public/ar/README.md` for source attribution and the documented camera-stream adaptation. The previous MindAR/OCR/D flow has been removed.
 
-## Deploy
+## Personalize / deploy
 
-Import the Git repository into Vercel and select Next.js. No environment variables or server functions are required. `npm run build` automatically prepares OCR assets and exports the site into `out/`.
+Edit `lib/gifts.ts`: schedule constants, gift types and `giftHints`. Keep visible hints free of exact product names. Static JavaScript data is inspectable; the date gate is a romantic reveal mechanism, not a security boundary. Progress is stored locally with no cross-device synchronization.
 
-Google Fonts supplies Manrope and Cormorant Garamond, with system fallbacks. Animations respect reduced-motion preferences.
-
-## Validation
+Import the repo into Vercel using the Next.js preset. No environment variables are needed. `npm run build` prepares the local AR assets and exports `out/`.
 
 ```sh
 npm test
 npm run typecheck
 npm run build
 ```
-
-Tests cover handwritten/printed D recognition, camera crop geometry, the 7–24 December schedule, deterministic bracelet SVG rendering across floating-point differences, grey/white progress, spoiler-free hints and 3D objects inheriting their parent's tracked transform.
