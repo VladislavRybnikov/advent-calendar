@@ -18,10 +18,11 @@ function GiftMagic({ type, effect }: { type: Gift["type"]; effect?: Gift["effect
       {[0,1,2].map(i=><g key={i} className="ar-brush-sweep" style={{animationDelay:`${i*-.5}s`}}><path d={`M${60+i*20} ${170-i*30} C${40+i*15} ${95-i*10},${220-i*10} ${65+i*20},${220-i*15} ${140+i*18}`} fill="none" stroke={["#edafc4","#f3d4b0","#df9fbd"][i]} strokeWidth="13" strokeLinecap="round"/><circle cx={220-i*15} cy={140+i*18} r="5" fill="#f7e1b5"/></g>)}
       {Array.from({length:18},(_,i)=><circle key={i} className="ar-spark" cx={60+(i*37)%180} cy={60+(i*29)%140} r={1+i%3} fill={i%2?"#ffd8e4":"#f7dfa7"} style={{animationDelay:`${i*-.2}s`}}/>)}
     </> : effect === "travel-beauty" ? <>
-      <ellipse cx="150" cy="145" rx="108" ry="73" fill="none" stroke="#ffe3a5" strokeWidth="3"/>
-      <g className="ar-travel-mirror"><circle cx="150" cy="132" r="29" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="5"/><path d="M150 166 V195" stroke="#ffe3a5" strokeWidth="10" strokeLinecap="round"/><path d="M145 116 L158 139 M138 126 L146 141" stroke="#e9a1bd" strokeWidth="3" strokeLinecap="round"/></g>
-      <g transform="translate(150 145) scale(1 .676)"><g className="ar-travel-orbit"><g transform="translate(108 0) scale(1 1.48)"><path d="M0-22 L4-6 L22 5 V10 L4 4 L3 15 L10 20 V24 L0 20 L-10 24 V20 L-3 15 L-4 4 L-22 10 V5 L-4-6z" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="1.5"/></g></g></g>
-      {Array.from({length:12},(_,i)=><path key={i} className="ar-star" d="M0-5 L1.5-1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5-1.5z" fill={i%2?"#ffd2e2":"#ffe3a5"} transform={`translate(${48+(i*43)%210} ${62+(i*37)%140})`} style={{animationDelay:`${i*-.35}s`}}/>)}
+      <path d="M38 106 Q105 15 194 65 L263 111" fill="none" stroke="#ffe3a5" strokeWidth="3" strokeLinecap="round"/>
+      <g className="ar-travel-mirror"><rect x="80" y="104" width="56" height="71" rx="4" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="5"/><path d="M108 179 V212" stroke="#ffe3a5" strokeWidth="11" strokeLinecap="round"/><path d="M102 120 L119 150 M94 133 L103 150" stroke="#e9a1bd" strokeWidth="3" strokeLinecap="round"/></g>
+      <g transform="translate(191 166) rotate(12)"><rect x="-14" y="-6" width="28" height="47" rx="3" fill="#ffe3a5"/><rect x="-12" y="-19" width="24" height="17" fill="#fff4e5"/><path d="M-9-19 V-54 L9-65 V-19z" fill="#f4afc7"/></g>
+      <g className="ar-travel-plane"><path d="M0-22 L4-6 L22 5 V10 L4 4 L3 15 L10 20 V24 L0 20 L-10 24 V20 L-3 15 L-4 4 L-22 10 V5 L-4-6z" fill="#fff4e5" stroke="#ffe3a5" strokeWidth="1.5"/></g>
+      {[0,1,2,3,4,5].map(i=><path key={i} className="ar-star" d="M0-5 L1.5-1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5-1.5z" fill={i%2?"#ffd2e2":"#ffe3a5"} transform={`translate(${48+(i*43)%210} ${130+(i*37)%85})`} style={{animationDelay:`${i*-.35}s`}}/>)}
     </> : effect === "rolling-cylinder" ? <>
       <path d="M61 91 V209 M239 91 V209" stroke="#ffe0a3" strokeWidth="2" opacity=".65" strokeLinecap="round"/>
       <g className="ar-rolling-cylinder">

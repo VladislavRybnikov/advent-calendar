@@ -56,25 +56,36 @@ export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
     const champagne=new THREE.MeshBasicMaterial({color:"#ffe3a5"});
     const ivory=new THREE.MeshBasicMaterial({color:"#fff4e5",side:THREE.DoubleSide});
     const blush=new THREE.MeshBasicMaterial({color:"#f4afc7"});
-    const route=new THREE.CatmullRomCurve3(Array.from({length:48},(_,i)=>{const a=i*Math.PI*2/48;return new THREE.Vector3(Math.cos(a)*.37,Math.sin(a)*.25,.12+Math.sin(a)*.035);}),true,"centripetal");
-    const trail=new THREE.Mesh(new THREE.TubeGeometry(route,80,.008,6,true),champagne);
+    const route=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.4,.15,.2),new THREE.Vector3(-.21,.29,.26),
+      new THREE.Vector3(.08,.31,.29),new THREE.Vector3(.4,.13,.22),
+    ]);
+    const trail=new THREE.Mesh(new THREE.TubeGeometry(route,64,.009,6,false),champagne);
     trail.name="flight-route";group.add(trail);
-    const mirror=new THREE.Group();mirror.name="beauty-mirror";mirror.position.set(0,.045,.075);
-    const face=new THREE.Mesh(new THREE.CircleGeometry(.105,40),ivory);mirror.add(face);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.11,.012,8,48),champagne);rim.position.z=.006;mirror.add(rim);
-    const handle=new THREE.Mesh(new THREE.CylinderGeometry(.015,.021,.13,10),champagne);handle.position.set(0,-.17,0);mirror.add(handle);
-    const shine=new THREE.Mesh(new THREE.BoxGeometry(.012,.115,.003),blush);shine.rotation.z=-.55;shine.position.set(.015,.005,.009);mirror.add(shine);
-    const shineSmall=new THREE.Mesh(new THREE.BoxGeometry(.008,.065,.003),blush);shineSmall.rotation.z=-.55;shineSmall.position.set(-.032,-.005,.009);mirror.add(shineSmall);group.add(mirror);
+    // A rectangular hand mirror and a lipstick cannot read as a ringed planet.
+    const mirror=new THREE.Group();mirror.name="beauty-mirror";mirror.position.set(-.13,-.04,.075);
+    const face=new THREE.Mesh(new THREE.BoxGeometry(.17,.22,.012),ivory);mirror.add(face);
+    const frame=new THREE.Shape();frame.moveTo(-.1,-.125);frame.lineTo(.1,-.125);frame.lineTo(.1,.125);frame.lineTo(-.1,.125);frame.closePath();
+    const inset=new THREE.Path();inset.moveTo(-.085,-.11);inset.lineTo(-.085,.11);inset.lineTo(.085,.11);inset.lineTo(.085,-.11);inset.closePath();frame.holes.push(inset);
+    const rim=new THREE.Mesh(new THREE.ShapeGeometry(frame),champagne);rim.position.z=.009;mirror.add(rim);
+    const handle=new THREE.Mesh(new THREE.BoxGeometry(.035,.12,.02),champagne);handle.position.set(0,-.18,0);mirror.add(handle);
+    const shine=new THREE.Mesh(new THREE.BoxGeometry(.012,.14,.003),blush);shine.rotation.z=-.55;shine.position.set(.015,.005,.009);mirror.add(shine);
+    const shineSmall=new THREE.Mesh(new THREE.BoxGeometry(.008,.075,.003),blush);shineSmall.rotation.z=-.55;shineSmall.position.set(-.032,-.005,.009);mirror.add(shineSmall);group.add(mirror);
+    const lipstick=new THREE.Group();lipstick.name="travel-lipstick";lipstick.position.set(.14,-.12,.08);lipstick.rotation.z=-.18;
+    const caseMesh=new THREE.Mesh(new THREE.BoxGeometry(.09,.15,.055),champagne);caseMesh.position.y=-.035;lipstick.add(caseMesh);
+    const collar=new THREE.Mesh(new THREE.BoxGeometry(.077,.045,.06),ivory);collar.position.y=.06;lipstick.add(collar);
+    const lipShape=new THREE.Shape();lipShape.moveTo(-.029,.075);lipShape.lineTo(.029,.075);lipShape.lineTo(.029,.165);lipShape.lineTo(-.029,.135);lipShape.closePath();
+    const color=new THREE.Mesh(new THREE.ExtrudeGeometry(lipShape,{depth:.045,bevelEnabled:false}),blush);color.position.z=-.02;lipstick.add(color);group.add(lipstick);
     const silhouette=new THREE.Shape();
     silhouette.moveTo(0,.12);silhouette.lineTo(.018,.035);silhouette.lineTo(.105,-.025);silhouette.lineTo(.105,-.046);silhouette.lineTo(.018,-.015);silhouette.lineTo(.014,-.071);silhouette.lineTo(.045,-.092);silhouette.lineTo(.045,-.108);silhouette.lineTo(0,-.092);silhouette.lineTo(-.045,-.108);silhouette.lineTo(-.045,-.092);silhouette.lineTo(-.014,-.071);silhouette.lineTo(-.018,-.015);silhouette.lineTo(-.105,-.046);silhouette.lineTo(-.105,-.025);silhouette.lineTo(-.018,.035);silhouette.closePath();
-    const plane=new THREE.Group();plane.name="travel-plane";
+    const plane=new THREE.Group();plane.name="travel-plane";plane.scale.setScalar(1.2);
     const body=new THREE.Mesh(new THREE.ExtrudeGeometry(silhouette,{depth:.012,bevelEnabled:false}),ivory);plane.add(body);
     const nose=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),blush);nose.position.set(0,.06,.016);plane.add(nose);
     travelFlight={plane,route};plane.position.copy(route.getPointAt(0));group.add(plane);
-    for(let i=0;i<18;i++){
-      const a=i*Math.PI*2/18;
+    for(let i=0;i<10;i++){
+      const a=i*2.39996;
       const sparkle=new THREE.Mesh(new THREE.OctahedronGeometry(.009+(i%3)*.003),i%2?champagne:blush);
-      sparkle.position.set(Math.cos(a)*(.27+(i%2)*.16),Math.sin(a)*(.18+(i%2)*.12),.04+(i%4)*.045);group.add(sparkle);animate(sparkle,i,"twinkle");
+      sparkle.position.set(-.35+(i%5)*.17,-.27+Math.floor(i/5)*.42,.04+(i%4)*.045);group.add(sparkle);animate(sparkle,i,"twinkle");
     }
   } else if(effect==="rolling-cylinder") {
     group.name="diana-rolling-cylinder";
@@ -142,7 +153,7 @@ export function createGiftMagic(type: GiftType, effect?: GiftEffect) {
       rollingCylinder.shadow.position.y=distance;
     }
     if(travelFlight){
-      const phase=((seconds/9)%1+1)%1;
+      const phase=((seconds/7)%1+1)%1;
       travelFlight.plane.position.copy(travelFlight.route.getPointAt(phase));
       const tangent=travelFlight.route.getTangentAt(phase);
       travelFlight.plane.rotation.z=Math.atan2(tangent.y,tangent.x)-Math.PI/2;

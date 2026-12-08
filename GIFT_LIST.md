@@ -35,9 +35,11 @@ These describe the effects attached to the gift in the camera, separate from the
 | Day | Date | Gift | Visual effect |
 | --- | --- | --- | --- |
 | 1 | 7 December | Face brush set | Three broad rose-gold, blush-pink and champagne brushstrokes float just above the box. Powder-like flecks drift along the strokes, golden tips twinkle, and a thin golden ring marks the attachment point on the surface. |
-| 2 | 8 December | Small black travel cosmetics bag | A bright champagne flight path circles a luminous ivory hand-mirror emblem. A small 3D airplane flies around the route, surrounded by blush and gold sparkles. Opaque, unlit ivory and gold shapes stay readable against the black bag; the travel and beauty symbols give a recognizable clue without showing the bag itself. |
+| 2 | 8 December | Small black travel cosmetics bag | A large ivory airplane crosses an open champagne flight path above a rectangular hand mirror and a blush-pink lipstick. A few gold and pink sparkles complete the scene. The opaque shapes stand out against the black bag; there is no circular orbit or planet-like centre. |
 | 3 | 9 December | Large gym massage roller | A blush-pink cylinder with bright champagne ridges and ivory end caps rolls back and forth along the gift surface. Its rotation follows the distance travelled, with a contact shadow and two fine golden guide lines keeping it visually grounded. The shape hints at recovery without naming the gift. |
 | 18 | 24 December | Final bracelet | A constellation of small golden and ivory crystal-like sparkles floats above the box, pulsing and turning with scattered points of light. The actual bracelet stays a surprise until Diana opens it. |
+
+**Day 2 hint:** «Діано, збираємо красу в дорогу». «Помада, туш і пензлі хочуть поїхати з тобою. Їм потрібен маленький чорний “будиночок”, щоб не загубитися у валізі. Що це?»
 
 Unconfirmed dates still use sample category effects; their final effects will be documented here when the gifts are chosen.
 

@@ -49,8 +49,8 @@ test('day 2 travel cosmetics bag has a bright plane and mirror that move with it
   const gift=giftForDay(8);assert.equal(gift.type,'cosmetics');assert.equal(gift.effect,'travel-beauty');
   const hint=hintForGift(gift);assert.match(hint.title,/Діано/);assert.doesNotMatch(hint.title+hint.message,/косметичк|сумк|bag/i);
   const magic=createGiftMagic(gift.type,gift.effect),anchor=new THREE.Group();anchor.add(magic.group);
-  const plane=magic.group.getObjectByName('travel-plane');assert.ok(plane);assert.ok(magic.group.getObjectByName('beauty-mirror'));
-  const route=magic.group.getObjectByName('flight-route');assert.ok(route.material.isMeshBasicMaterial);assert.equal(route.material.opacity,1);
+  const plane=magic.group.getObjectByName('travel-plane');assert.ok(plane);assert.ok(magic.group.getObjectByName('beauty-mirror'));assert.ok(magic.group.getObjectByName('travel-lipstick'));
+  const route=magic.group.getObjectByName('flight-route');assert.equal(route.geometry.parameters.path.closed,false,'flight path should not look like a planetary orbit');assert.ok(route.material.isMeshBasicMaterial);assert.equal(route.material.opacity,1);
   const before=plane.position.clone();magic.update(2.25);assert.ok(plane.position.distanceTo(before)>.2,'airplane should fly along the route');
   assert.ok(plane.position.toArray().every(Number.isFinite));
   anchor.updateMatrixWorld(true);const position=plane.getWorldPosition(new THREE.Vector3());anchor.position.x=2;anchor.updateMatrixWorld(true);

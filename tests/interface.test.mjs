@@ -59,7 +59,7 @@ for(const type of ['cosmetics','wellness','perfume','bracelet'])test(`${type} cr
 });
 test('day 2 preview shows the same travel and beauty clue without naming the bag',()=>{
   const html=renderToStaticMarkup(React.createElement(Hint,{gift:giftConfig.giftForDay(8),onClose:()=>{},onSave:()=>{},isPreview:true}));
-  assert.ok(html.includes('ar-travel-orbit'));assert.ok(html.includes('ar-travel-mirror'));
+  assert.ok(html.includes('ar-travel-plane'));assert.ok(html.includes('ar-travel-mirror'));
   assert.ok(!html.includes('Маленька чорна дорожня косметичка'));
 });
 test('day 3 camera-free preview shows a rolling cylinder',()=>{
